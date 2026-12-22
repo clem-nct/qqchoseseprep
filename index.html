@@ -6,27 +6,29 @@
 <title>Une surprise t'attend…</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{min-height:100vh;font-family:Georgia,serif;color:#fff;text-align:center;padding:40px 18px;background:linear-gradient(160deg,#2b1a3d 0%,#6b2d5c 50%,#d4756b 100%);background-attachment:fixed}
-h1{font-size:clamp(1.6rem,6vw,2.6rem);font-weight:normal;margin-bottom:8px}
-.sub{font-style:italic;opacity:.85;margin-bottom:30px}
+body{min-height:100vh;font-family:Georgia,serif;color:#fff;text-align:center;padding:40px 18px;background:#2b1a3d}
+#bg{position:fixed;inset:-40px;background:url("fond.jpg") center/cover no-repeat;z-index:-2;transition:filter 1s}
+#veil{position:fixed;inset:0;background:linear-gradient(160deg,rgba(43,26,61,.75),rgba(107,45,92,.55),rgba(212,117,107,.45));z-index:-1}
+h1{font-size:clamp(1.6rem,6vw,2.6rem);font-weight:normal;margin-bottom:8px;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+.sub{font-style:italic;opacity:.9;margin-bottom:30px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;max-width:520px;margin:0 auto}
-.box{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:16px 4px}
+.box{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.3);border-radius:14px;padding:16px 4px}
 .num{font-size:clamp(1.6rem,8vw,2.8rem);font-family:Arial,sans-serif;font-weight:300}
-.lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;opacity:.8}
-h2{font-weight:normal;font-size:1.3rem;margin:44px 0 18px}
+.lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;opacity:.85}
+h2{font-weight:normal;font-size:1.3rem;margin:44px 0 18px;text-shadow:0 1px 6px rgba(0,0,0,.5)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;max-width:720px;margin:0 auto}
 .card{perspective:800px;min-height:150px;cursor:pointer}
 .card.final{grid-column:1/-1}
 .inner{position:relative;width:100%;height:100%;min-height:150px;transition:transform .7s;transform-style:preserve-3d}
 .card.flipped .inner{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;border:1px solid rgba(255,255,255,.3)}
-.front{background:rgba(255,255,255,.12)}
-.locked .front{opacity:.55;cursor:default}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;border:1px solid rgba(255,255,255,.35)}
+.front{background:rgba(0,0,0,.3)}
+.locked .front{opacity:.6;cursor:default}
 .back{background:#fff;color:#4a2048;transform:rotateY(180deg);font-size:1rem;line-height:1.4}
 .ico{font-size:2rem;margin-bottom:6px}
 .small{font-size:.8rem;opacity:.85;margin-top:4px}
 .final .back{background:linear-gradient(135deg,#fff,#ffe3dc);font-size:1.2rem}
-.date{margin-top:36px;opacity:.8;letter-spacing:2px;font-size:1rem}
+.date{margin-top:36px;opacity:.9;letter-spacing:2px;font-size:1rem}
 .heart{margin-top:14px;font-size:1.6rem;animation:b 1.6s infinite}
 @keyframes b{50%{transform:scale(1.15)}}
 .confetti{position:fixed;top:-10px;width:9px;height:14px;animation:fall linear forwards;z-index:9}
@@ -34,13 +36,14 @@ h2{font-weight:normal;font-size:1.3rem;margin:44px 0 18px}
 </style>
 </head>
 <body>
+<div id="bg"></div><div id="veil"></div>
 <h1 id="title">Quelque chose se prépare…</h1>
-<p class="sub" id="sub">Chaque mois, un nouvel indice se dévoile. Reviens scanner ton QR code !</p>
+<p class="sub" id="sub">Les indices se dévoilent un à un… et l'image aussi. Reviens scanner ton QR code !</p>
 <div class="grid" id="grid">
-<div class="box"><div class="num" id="d">–</div><div class="lbl">Jours</div></div>
-<div class="box"><div class="num" id="h">–</div><div class="lbl">Heures</div></div>
-<div class="box"><div class="num" id="m">–</div><div class="lbl">Minutes</div></div>
-<div class="box"><div class="num" id="s">–</div><div class="lbl">Secondes</div></div>
+ <div class="box"><div class="num" id="d">–</div><div class="lbl">Jours</div></div>
+ <div class="box"><div class="num" id="h">–</div><div class="lbl">Heures</div></div>
+ <div class="box"><div class="num" id="m">–</div><div class="lbl">Minutes</div></div>
+ <div class="box"><div class="num" id="s">–</div><div class="lbl">Secondes</div></div>
 </div>
 <h2>Les indices</h2>
 <div class="cards" id="cards"></div>
@@ -48,32 +51,43 @@ h2{font-weight:normal;font-size:1.3rem;margin:44px 0 18px}
 <div class="heart">❤</div>
 <script>
 const target=new Date("2027-06-12T00:00:00+02:00").getTime();
+const blurStart=new Date("2027-01-01T00:00:00+01:00").getTime();
+const blurEnd=new Date("2027-03-12T00:00:00+01:00").getTime();
+const MAXBLUR=30;
 const test=location.search.includes("test");
 const clues=[
-{d:"2027-01-01",i:"👯‍♀️",t:"Cette aventure, tu ne la vivras pas seule : quelqu'un que tu adores sera à tes côtés."},
-{d:"2027-02-01",i:"🔢",t:"Onze. Retiens bien ce nombre."},
-{d:"2027-03-01",i:"🌲",t:"Des forêts, des lacs, une rivière qui hésite entre la France et la Suisse…"},
-{d:"2027-04-01",i:"⛰️",t:"460 mètres. À monter, pas à grimper."},
-{d:"2027-05-01",i:"🥤",t:"Prévois ton gobelet : là-bas, il n'y en aura aucun."},
-{d:"2027-05-13",i:"😉",t:"Pas de doubs-te…"},
-{d:"2027-06-05",i:"🏃‍♀️",t:"Tu es inscrite à la <b>Mini Doubs</b> – 11 km de trail aux Brenets – le 12 juin, avec <b>Aurélie</b> ! 🎉",f:1}
+ {d:"2027-01-01",i:"👟",t:"Nouvelle année, nouvelle résolution : il est temps de reprendre la course à pied !"},
+ {d:"2027-01-10",i:"👯‍♀️",t:"Cette aventure, tu ne la vivras pas seule : quelqu'un que tu adores sera à tes côtés."},
+ {d:"2027-01-20",i:"🔢",t:"Onze. Retiens bien ce nombre."},
+ {d:"2027-02-01",i:"🌲",t:"Des forêts, des lacs, une rivière qui hésite entre la France et la Suisse…"},
+ {d:"2027-02-10",i:"⛰️",t:"460 mètres. À monter, pas à grimper."},
+ {d:"2027-02-20",i:"🥤",t:"Prévois ton gobelet : là-bas, il n'y en aura aucun."},
+ {d:"2027-03-01",i:"😉",t:"Pas de doubs-te…"},
+ {d:"2027-03-12",i:"🏃‍♀️",t:"Tu es inscrite à la <b>Mini Doubs</b> – 11 km de trail aux Brenets – le 12 juin, avec <b>Aurélie</b> ! 🎉",f:1}
 ];
-const fmt=s=>new Date(s+"T00:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
-const wrap=document.getElementById("cards");
-clues.forEach((c,n)=>{
-const open=test||Date.now()>=new Date(c.d+"T00:00:00").getTime();
-const el=document.createElement("div");
-el.className="card"+(c.f?" final":"")+(open?"":" locked");
-el.innerHTML=`<div class="inner"><div class="face front"><div class="ico">${open?"🎁":"🔒"}</div><div>${c.f?"La révélation":"Indice n° "+(n+1)}</div><div class="small">${open?"Touche pour découvrir":"Se dévoile le "+fmt(c.d)}</div></div><div class="face back"><div class="ico">${c.i}</div><div>${open?c.t:""}</div></div></div>`;
-if(open)el.addEventListener("click",()=>{el.classList.toggle("flipped");if(c.f&&el.classList.contains("flipped"))confetti();});
-wrap.appendChild(el);
-});
-function confetti(){const col=["#ff6b6b","#ffd93d","#6bcB77","#4d96ff","#ff8fd8"];for(let i=0;i<80;i++){const p=document.createElement("div");p.className="confetti";p.style.left=Math.random()*100+"vw";p.style.background=col[i%5];p.style.animationDuration=2+Math.random()*2+"s";document.body.appendChild(p);setTimeout(()=>p.remove(),4500);}}
-const pad=n=>String(n).padStart(2,"0");
 const $=id=>document.getElementById(id);
+const fmt=s=>new Date(s+"T00:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"});
+clues.forEach((c,n)=>{
+ const open=test||Date.now()>=new Date(c.d+"T00:00:00").getTime();
+ const el=document.createElement("div");
+ el.className="card"+(c.f?" final":"")+(open?"":" locked");
+ el.innerHTML=`<div class="inner"><div class="face front"><div class="ico">${open?"🎁":"🔒"}</div><div>${c.f?"La révélation":"Indice n° "+(n+1)}</div><div class="small">${open?"Touche pour découvrir":"Se dévoile le "+fmt(c.d)}</div></div><div class="face back"><div class="ico">${c.i}</div><div>${open?c.t:""}</div></div></div>`;
+ if(open)el.addEventListener("click",()=>{el.classList.toggle("flipped");if(c.f&&el.classList.contains("flipped"))confetti();});
+ $("cards").appendChild(el);
+});
+function setBlur(){
+ let r=(Date.now()-blurStart)/(blurEnd-blurStart);
+ r=Math.min(1,Math.max(0,r)); if(test) r=1;
+ const b=MAXBLUR*(1-r);
+ $("bg").style.filter="blur("+b.toFixed(1)+"px)";
+ $("veil").style.opacity=(0.6+0.4*(1-r)).toFixed(2);
+}
+function confetti(){const col=["#ff6b6b","#ffd93d","#6bcb77","#4d96ff","#ff8fd8"];for(let i=0;i<80;i++){const p=document.createElement("div");p.className="confetti";p.style.left=Math.random()*100+"vw";p.style.background=col[i%5];p.style.animationDuration=2+Math.random()*2+"s";document.body.appendChild(p);setTimeout(()=>p.remove(),4500);}}
+const pad=n=>String(n).padStart(2,"0");
 function tick(){const x=target-Date.now();
-if(x<=0){$("title").textContent="Le grand jour est arrivé !";$("sub").textContent="Prête pour l'aventure ? 🏃‍♀️";$("grid").style.display="none";clearInterval(t);return;}
-$("d").textContent=Math.floor(x/864e5);$("h").textContent=pad(Math.floor(x/36e5)%24);$("m").textContent=pad(Math.floor(x/6e4)%60);$("s").textContent=pad(Math.floor(x/1e3)%60);}
+ if(x<=0){$("title").textContent="Le grand jour est arrivé !";$("sub").textContent="Prête pour l'aventure ? 🏃‍♀️";$("grid").style.display="none";clearInterval(t);return;}
+ $("d").textContent=Math.floor(x/864e5);$("h").textContent=pad(Math.floor(x/36e5)%24);$("m").textContent=pad(Math.floor(x/6e4)%60);$("s").textContent=pad(Math.floor(x/1e3)%60);}
+setBlur();
 const t=setInterval(tick,1000);tick();
 </script>
 </body>
