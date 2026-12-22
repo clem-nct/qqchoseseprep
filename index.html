@@ -55,7 +55,7 @@ const params=new URLSearchParams(location.search);
 const test=params.has("test");
 const now=params.get("date")?new Date(params.get("date")+"T12:00:00").getTime():Date.now();
 const ts=s=>new Date(s+"T00:00:00").getTime();
-// Pixelisation de l'image : de PIXMAX (le 25 déc.) à l'image nette (le 1er fév.)
+// Pixelisation progressive : de PIXMAX (le 25 déc.) à image nette (le 1er fév.)
 const pixStart=ts("2026-12-25"),pixEnd=ts("2027-02-01"),PIXMAX=50;
 const clues=[
  {d:"2027-01-01",i:"👟",t:"Nouvelle année, nouvelle résolution : il est temps de reprendre la course à pied !"},
@@ -77,7 +77,7 @@ clues.forEach((c,n)=>{
  if(open)el.addEventListener("click",()=>{el.classList.toggle("flipped");if(c.f&&el.classList.contains("flipped"))confetti();});
  $("cards").appendChild(el);
 });
-function pixelSize(){if(test)return 1;const r=Math.min(1,Math.max(0,(now-pixStart)/(pixEnd-pixStart)));if(r>=1)return 1;retrun Math.max(1.5,Math.pow(PIXMIX,1-r));}
+function pixelSize(){if(test)return 1;const r=Math.min(1,Math.max(0,(now-pixStart)/(pixEnd-pixStart)));if(r>=1)return 1;return Math.max(1.5,Math.pow(PIXMAX,1-r));}
 const img=new Image();
 img.onload=draw; img.src="fond.jpg";
 window.addEventListener("resize",draw);
